@@ -1,0 +1,45 @@
+ 0 400 400   // Swift example
+ 0 400 400   import Foundation
+ 0 400 400   
+ 0 400 400   /// Doc comment for Calculator.
+ 2 400 401 + public final class Calculator {
+ 0 401 401 |     private let name: String
+ 0 401 401 | 
+ 0 401 401 |     @available(macOS 13, *)
+ 2 401 402 +     public func compute(values: [Int]) -> Int {
+ 0 402 402 |         var total = 0
+ 2 402 403 +         for (index, value) in values.enumerated() {
+ 0 403 403 |             total += value * index
+ 0 403 402 |         }
+ 0 402 402 |         return max(total, 0)
+ 0 402 401 |     }
+ 0 401 401 | 
+ 2 401 402 +     public var label: String {
+ 0 402 402 |         return "calc:\(name)"
+ 0 402 401 |     }
+ 0 401 401 | 
+ 0 401 401 |     static let version = 42
+ 0 401 400 | }
+ 0 400 400   
+ 2 400 401 + enum Color {
+ 0 401 401 |     case red, green, blue
+ 0 401 400 | }
+ 0 400 400   
+ 2 400 401 + protocol Greeter {
+ 0 401 401 |     func greet() -> String
+ 0 401 400 | }
+ 0 400 400   
+ 2 400 401 + struct Point: Greeter {
+ 0 401 401 |     var x: Double = 0
+ 2 401 402 +     func greet() -> String { "hi \(x)" }
+ 0 402 401 | }
+ 0 401 401 | 
+ 0 401 401 | let calc = Calculator()
+ 0 401 401 | let prices = [1, 2, 3]
+ 2 401 402 + print("\(calc.label) total=${calc.compute(values: prices)}")
+ 0 402 402 | let pattern = #/[\w]+/#
+ 2 402 403 + let text = """
+ 0 403 403 |     multiline
+ 0 403 403 |     string
+ 0 403 402 |     """
+ 0 400   0   
