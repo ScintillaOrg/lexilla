@@ -156,6 +156,7 @@ extern const LexerModule lmSQL;
 extern const LexerModule lmSrec;
 extern const LexerModule lmStata;
 extern const LexerModule lmSTTXT;
+extern const LexerModule lmSwift;
 extern const LexerModule lmTACL;
 extern const LexerModule lmTADS3;
 extern const LexerModule lmTAL;
@@ -311,6 +312,7 @@ void AddEachLexer() {
 		&lmSrec,
 		&lmStata,
 		&lmSTTXT,
+		&lmSwift,
 		&lmTACL,
 		&lmTADS3,
 		&lmTAL,
