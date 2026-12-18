@@ -49,6 +49,7 @@
 **.iss text
 **.jl text
 **.json text
+**.kt text
 **.lua text
 **.m3 text
 **.matlab text
@@ -68,6 +69,7 @@
 **.snx text
 **.sql text
 **.st text
+**.swift text
 **.tcl text
 **.toml text
 **.tsql text
