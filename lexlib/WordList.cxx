@@ -31,7 +31,7 @@ std::unique_ptr<char *[]> ArrayFromWordList(char *wordlist, size_t slen, size_t 
 	size_t words = 0;
 	// For rapid determination of whether a character is a separator, build
 	// a look up table.
-	bool wordSeparator[256] = {};	// Initialise all to false.
+	bool wordSeparator[charValues] = {};	// Initialise all to false.
 	wordSeparator[static_cast<unsigned int>('\r')] = true;
 	wordSeparator[static_cast<unsigned int>('\n')] = true;
 	if (!onlyLineEnds) {
@@ -74,7 +74,7 @@ bool cmpWords(const char *a, const char *b) noexcept {
 }
 
 WordList::WordList(bool onlyLineEnds_) noexcept :
-	words(nullptr), list(nullptr), len(0), onlyLineEnds(onlyLineEnds_) {
+	onlyLineEnds(onlyLineEnds_) {
 	// Prevent warnings by static analyzers about uninitialized starts.
 	starts[0] = -1;
 }
@@ -208,8 +208,7 @@ bool WordList::InList(std::string_view sv) const noexcept {
 	}
 	if (int j = starts[static_cast<unsigned int>('^')]; j >= 0) {
 		for (; words[j][0] == '^';j++) {
-			// Use rfind with 0 position to act like C++20 starts_with for C++17
-			if (sv.rfind(words[j] + 1, 0) == 0) {
+			if (sv.starts_with(words[j] + 1)) {
 				return true;
 			}
 		}

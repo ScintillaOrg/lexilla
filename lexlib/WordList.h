@@ -10,15 +10,17 @@
 
 namespace Lexilla {
 
+inline constexpr size_t charValues = 0x100;
+
 /**
  */
 class WordList {
 	// Each word contains at least one character - an empty word acts as sentinel at the end.
-	char **words;
-	char *list;
-	size_t len;
-	bool onlyLineEnds;	///< Delimited by any white space or only line ends
-	int starts[256];
+	char **words {};
+	char *list {};
+	size_t len = 0;
+	bool onlyLineEnds = false;	///< Delimited by any white space or only line ends
+	int starts[charValues];
 public:
 	explicit WordList(bool onlyLineEnds_ = false) noexcept;
 	// Deleted so WordList objects can not be copied.
@@ -27,16 +29,16 @@ public:
 	WordList &operator=(const WordList &) = delete;
 	WordList &operator=(WordList &&) = delete;
 	~WordList();
-	operator bool() const noexcept;
+	explicit operator bool() const noexcept;
 	bool operator!=(const WordList &other) const noexcept;
-	int Length() const noexcept;
+	[[nodiscard]] int Length() const noexcept;
 	void Clear() noexcept;
 	bool Set(const char *s, bool lowerCase=false);
 	bool InList(const char *s) const noexcept;
-	bool InList(std::string_view sv) const noexcept;
-	bool InListAbbreviated(const char *s, const char marker) const noexcept;
-	bool InListAbridged(const char *s, const char marker) const noexcept;
-	const char *WordAt(int n) const noexcept;
+	[[nodiscard]] bool InList(std::string_view sv) const noexcept;
+	bool InListAbbreviated(const char *s, char marker) const noexcept;
+	bool InListAbridged(const char *s, char marker) const noexcept;
+	[[nodiscard]] const char *WordAt(int n) const noexcept;
 };
 
 }

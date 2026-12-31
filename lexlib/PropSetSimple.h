@@ -22,8 +22,8 @@ public:
 	virtual ~PropSetSimple();
 
 	bool Set(std::string_view key, std::string_view val);
-	const char *Get(std::string_view key) const;
-	int GetInt(std::string_view key, int defaultValue=0) const;
+	[[nodiscard]] const char *Get(std::string_view key) const;
+	[[nodiscard]] int GetInt(std::string_view key, int defaultValue=0) const;
 };
 
 }
