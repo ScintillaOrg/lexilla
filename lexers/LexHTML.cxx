@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <cstdarg>
 
+#include <concepts>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -29,6 +30,7 @@
 #include "CharacterSet.h"
 #include "LexerModule.h"
 #include "OptionSet.h"
+#include "NestedState.h"
 #include "SubStyles.h"
 #include "DefaultLexer.h"
 
@@ -1085,7 +1087,11 @@ enum class InterpolatingType {
 struct InterpolatingState {
 	InterpolatingType type;
 	int braceCount;
+	bool operator==(const InterpolatingState &) const noexcept = default;
 };
+
+using InterpolatingStack = std::vector<InterpolatingState>;
+using InterpolatingHistory = NestedState<InterpolatingStack>;
 
 }
 
@@ -1101,7 +1107,7 @@ class LexerHTML : public DefaultLexer {
 	OptionsHTML options;
 	OptionSetHTML osHTML;
 	std::set<std::string> nonFoldingTags;
-	std::map<Sci_Position, std::vector<InterpolatingState>> interpolatingAtEol;
+	InterpolatingHistory interpolatingAtEol;
 	SubStyles subStyles{styleSubable,SubStylesHTML,SubStylesAvailable,0};
 public:
 	explicit LexerHTML(bool isXml_, bool isPHPScript_) :
@@ -1322,18 +1328,7 @@ void SCI_METHOD LexerHTML::Lex(Sci_PositionU startPos, Sci_Position length, int 
 	// Only allow [A-Za-z0-9.#-_:] in entities
 	const CharacterSet setEntity(CharacterSet::setAlphaNum, ".#-_:");
 
-	std::vector<InterpolatingState> interpolatingStack;
-	// code copied from LexCPP
-	{
-		auto it = interpolatingAtEol.find(lineCurrent - 1);
-		if (it != interpolatingAtEol.end()) {
-			interpolatingStack = it->second;
-		}
-		it = interpolatingAtEol.lower_bound(lineCurrent);
-		if (it != interpolatingAtEol.end()) {
-			interpolatingAtEol.erase(it, interpolatingAtEol.end());
-		}
-	}
+	InterpolatingStack interpolatingStack = interpolatingAtEol.StartAt(lineCurrent);
 
 	int levelPrev = styler.LevelAt(lineCurrent) & SC_FOLDLEVELNUMBERMASK;
 	int levelCurrent = levelPrev;
@@ -1469,9 +1464,7 @@ void SCI_METHOD LexerHTML::Lex(Sci_PositionU startPos, Sci_Position length, int 
 			                    ((clientScript & 0x0F) << 8) |
 			                    ((beforePreProc & 0xFF) << 12) |
 			                    (sgmlBlockLevel << 21));
-			if (!interpolatingStack.empty()) {
-				interpolatingAtEol[lineCurrent] = interpolatingStack;
-			}
+			interpolatingAtEol.SaveIfChanged(lineCurrent, interpolatingStack);
 			lineCurrent++;
 			lineStartVisibleChars = 0;
 		}
@@ -1552,10 +1545,8 @@ void SCI_METHOD LexerHTML::Lex(Sci_PositionU startPos, Sci_Position length, int 
 				if (foldXmlAtTagOpen) {
 					levelCurrent--;
 				}
-				if (!interpolatingStack.empty()) {
-					interpolatingAtEol[lineCurrent] = interpolatingStack;
-					interpolatingStack.clear();
-				}
+				interpolatingAtEol.SaveIfChanged(lineCurrent, interpolatingStack);
+				interpolatingStack.clear();
 				continue;
 			}
 		}
@@ -1867,7 +1858,7 @@ void SCI_METHOD LexerHTML::Lex(Sci_PositionU startPos, Sci_Position length, int 
 				visibleChars++;
 			}
 			if (scriptLanguage == eScriptJS && !interpolatingStack.empty() && interpolatingStack.back().type > InterpolatingType::ClientJavaScript) {
-				interpolatingAtEol[lineCurrent] = interpolatingStack;
+				interpolatingAtEol.Save(lineCurrent, interpolatingStack);
 				do {
 					if (interpolatingStack.back().type <= InterpolatingType::ClientJavaScript) {
 						break;

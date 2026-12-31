@@ -10,6 +10,7 @@
 #include <cassert>
 #include <cstring>
 
+#include <concepts>
 #include <utility>
 #include <string>
 #include <string_view>
@@ -31,6 +32,7 @@
 #include "CharacterSet.h"
 #include "LexerModule.h"
 #include "OptionSet.h"
+#include "NestedState.h"
 #include "SparseState.h"
 #include "SubStyles.h"
 
@@ -346,6 +348,7 @@ enum class BackQuotedString : int {
 struct InterpolatingState {
 	int state;
 	int braceCount;
+	bool operator==(const InterpolatingState &) const noexcept = default;
 };
 
 struct Definition {
@@ -578,7 +581,7 @@ class LexerCPP : public ILexer5 {
 	CharacterSet setWordStart;
 	PPStates vlls;
 	std::vector<PPDefinition> ppDefineHistory;
-	std::map<Sci_Position, std::vector<InterpolatingState>> interpolatingAtEol;
+	NestedState<std::vector<InterpolatingState>> interpolatingAtEol;
 	WordList keywords;
 	WordList keywords2;
 	WordList keywords3;
@@ -860,18 +863,9 @@ void SCI_METHOD LexerCPP::Lex(Sci_PositionU startPos, Sci_Position length, int i
 	bool seenDocKeyBrace = false;
 
 	std::vector<InterpolatingState> interpolatingStack;
-
 	Sci_Position lineCurrent = styler.GetLine(startPos);
 	if (options.backQuotedStrings == BackQuotedString::TemplateLiteral) {
-		// code copied from LexPython
-		auto it = interpolatingAtEol.find(lineCurrent - 1);
-		if (it != interpolatingAtEol.end()) {
-			interpolatingStack = it->second;
-		}
-		it = interpolatingAtEol.lower_bound(lineCurrent);
-		if (it != interpolatingAtEol.end()) {
-			interpolatingAtEol.erase(it, interpolatingAtEol.end());
-		}
+		interpolatingStack = interpolatingAtEol.StartAt(lineCurrent);
 	}
 
 	if (AnyOf(MaskActive(initStyle), SCE_C_PREPROCESSOR, SCE_C_COMMENTLINE, SCE_C_COMMENTLINEDOC)) {
@@ -980,9 +974,7 @@ void SCI_METHOD LexerCPP::Lex(Sci_PositionU startPos, Sci_Position length, int i
 			if (!rawStringTerminator.empty()) {
 				rawSTNew.Set(lineCurrent-1, rawStringTerminator);
 			}
-			if (!interpolatingStack.empty()) {
-				interpolatingAtEol[sc.currentLine] = interpolatingStack;
-			}
+			interpolatingAtEol.SaveIfChanged(sc.currentLine, interpolatingStack);
 		}
 
 		// Handle line continuation generically.

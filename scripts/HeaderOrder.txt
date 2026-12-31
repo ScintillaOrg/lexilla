@@ -32,6 +32,7 @@
 #include <cstdarg>
 
 // C++ standard library
+#include <concepts>
 #include <stdexcept>
 #include <utility>
 #include <string>
@@ -90,6 +91,7 @@
 #include "LexerModule.h"
 #include "CatalogueModules.h"
 #include "OptionSet.h"
+#include "NestedState.h"
 #include "SparseState.h"
 #include "SubStyles.h"
 #include "DefaultLexer.h"

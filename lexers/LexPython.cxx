@@ -9,6 +9,7 @@
 #include <cassert>
 #include <cstring>
 
+#include <concepts>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -28,6 +29,7 @@
 #include "CharacterCategory.h"
 #include "LexerModule.h"
 #include "OptionSet.h"
+#include "NestedState.h"
 #include "SubStyles.h"
 #include "DefaultLexer.h"
 
@@ -60,6 +62,7 @@ namespace {
 struct SingleFStringExpState {
 	int state;
 	int nestingCount;
+	bool operator==(const SingleFStringExpState &) const noexcept = default;
 };
 
 /* kwCDef, kwCTypeName only used for Cython */
@@ -414,7 +417,7 @@ class LexerPython : public DefaultLexer {
 	OptionSetPython osPython;
 	enum { ssIdentifier };
 	SubStyles subStyles{styleSubable};
-	std::map<Sci_Position, std::vector<SingleFStringExpState> > ftripleStateAtEol;
+	NestedState<std::vector<SingleFStringExpState> > ftripleStateAtEol;
 public:
 	explicit LexerPython() :
 		DefaultLexer("python", SCLEX_PYTHON, lexicalClasses, std::size(lexicalClasses)) {
@@ -542,9 +545,7 @@ void LexerPython::ProcessLineEnd(StyleContext &sc, std::vector<SingleFStringExpS
 		}
 	}
 
-	if (!fstringStateStack.empty()) {
-		ftripleStateAtEol.insert({sc.currentLine, fstringStateStack});
-	}
+	ftripleStateAtEol.SaveIfChanged(sc.currentLine, fstringStateStack);
 
 	if ((sc.state == SCE_P_DEFAULT)
 			|| IsPyTripleQuoteStringState(sc.state)) {
@@ -599,15 +600,9 @@ void SCI_METHOD LexerPython::Lex(Sci_PositionU startPos, Sci_Position length, in
 	}
 
 	// Set up fstate stack from last line and remove any subsequent ftriple at eol states
-	std::map<Sci_Position, std::vector<SingleFStringExpState> >::iterator it;
-	it = ftripleStateAtEol.find(lineCurrent - 1);
-	if (it != ftripleStateAtEol.end() && !it->second.empty()) {
-		fstringStateStack = it->second;
+	fstringStateStack = ftripleStateAtEol.StartAt(lineCurrent);
+	if (!fstringStateStack.empty()) {
 		currentFStringExp = &fstringStateStack.back();
-	}
-	it = ftripleStateAtEol.lower_bound(lineCurrent);
-	if (it != ftripleStateAtEol.end()) {
-		ftripleStateAtEol.erase(it, ftripleStateAtEol.end());
 	}
 
 	kwType kwLast = kwOther;

@@ -419,6 +419,7 @@ $(DIR_O)/LexCPP.o: \
 	../lexlib/CharacterSet.h \
 	../lexlib/LexerModule.h \
 	../lexlib/OptionSet.h \
+	../lexlib/NestedState.h \
 	../lexlib/SparseState.h \
 	../lexlib/SubStyles.h
 $(DIR_O)/LexCrontab.o: \
@@ -768,6 +769,7 @@ $(DIR_O)/LexHTML.o: \
 	../lexlib/CharacterSet.h \
 	../lexlib/LexerModule.h \
 	../lexlib/OptionSet.h \
+	../lexlib/NestedState.h \
 	../lexlib/SubStyles.h \
 	../lexlib/DefaultLexer.h
 $(DIR_O)/LexIndent.o: \
@@ -1280,6 +1282,7 @@ $(DIR_O)/LexPython.o: \
 	../lexlib/CharacterCategory.h \
 	../lexlib/LexerModule.h \
 	../lexlib/OptionSet.h \
+	../lexlib/NestedState.h \
 	../lexlib/SubStyles.h \
 	../lexlib/DefaultLexer.h
 $(DIR_O)/LexR.o: \
