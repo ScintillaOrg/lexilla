@@ -65,7 +65,7 @@ public:
 		styler.ColourTo(currentPos - ((currentPos > lengthDocument) ? 2 : 1), state);
 		styler.Flush();
 	}
-	bool More() const noexcept {
+	[[nodiscard]] bool More() const noexcept {
 		return currentPos < endPos;
 	}
 	void Forward() {
@@ -117,7 +117,7 @@ public:
 		styler.ColourTo(currentPos - ((currentPos > lengthDocument) ? 2 : 1), state);
 		state = state_;
 	}
-	Sci_Position LengthCurrent() const noexcept {
+	[[nodiscard]] Sci_Position LengthCurrent() const noexcept {
 		return currentPos - styler.GetStartSegment();
 	}
 	char GetRelativeChar(Sci_Position n, char chDefault='\0') {
@@ -144,21 +144,20 @@ public:
 			currentPosLastRelative = currentPos;
 			offsetRelative = n;
 			return chReturn;
-		} else {
-			// fast version for single byte encodings
-			const unsigned char chRelative = styler.SafeGetCharAt(currentPos + n, 0);
-			return chRelative;
 		}
+		// fast version for single byte encodings
+		const unsigned char chRelative = styler.SafeGetCharAt(currentPos + n, 0);
+		return chRelative;
 	}
-	bool MatchLineEnd() const noexcept {
+	[[nodiscard]] bool MatchLineEnd() const noexcept {
 		const Sci_Position currentPosSigned = currentPos;
 		return currentPosSigned == lineEnd;
 	}
-	bool Match(char ch0) const noexcept {
+	[[nodiscard]] bool Match(char ch0) const noexcept {
 		const unsigned char uch0 = ch0;
 		return ch == uch0;
 	}
-	bool Match(char ch0, char ch1) const noexcept {
+	[[nodiscard]] bool Match(char ch0, char ch1) const noexcept {
 		const unsigned char uch0 = ch0;
 		const unsigned char uch1 = ch1;
 		return (ch == uch0) && (chNext == uch1);
@@ -187,7 +186,7 @@ public:
 	void GetCurrentLowered(char *s, Sci_PositionU len) const;
 	enum class Transform { none, lower };
 	void GetCurrentString(std::string &string, Transform transform) const;
-	std::string_view CurrentView() const;
+	[[nodiscard]] std::string_view CurrentView() const;
 };
 
 }
