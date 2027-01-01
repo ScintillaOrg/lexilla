@@ -291,7 +291,6 @@ static void ColouriseNsisDoc(Sci_PositionU startPos, Sci_Position length, int, W
     state = styler.StyleAt(startPos-1); // Use the style from the previous line, usually default, but could be commentbox
 
 	styler.StartAt( startPos );
-	styler.GetLine( startPos );
 
 	Sci_PositionU nLengthDoc = startPos + length;
 	styler.StartSegment( startPos );
