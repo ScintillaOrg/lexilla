@@ -1,6 +1,6 @@
 // File to suppress cppcheck warnings for files that will not be fixed.
 // Does not suppress warnings where an additional occurrence of the warning may be of interest.
-// Configured for cppcheck 2.20
+// Configured for cppcheck 2.23
 
 // Just a report of how many checkers are run
 checkersReport
@@ -141,7 +141,6 @@ constParameterReference:lexilla/lexers/LexNsis.cxx
 knownConditionTrueFalse:lexilla/lexers/LexNsis.cxx
 variableScope:lexilla/lexers/LexOpal.cxx
 constParameterReference:lexilla/lexers/LexOpal.cxx
-knownConditionTrueFalse:lexilla/lexers/LexOpal.cxx
 constParameterReference:lexilla/lexers/LexOScript.cxx
 constParameterReference:lexilla/lexers/LexPascal.cxx
 variableScope:lexilla/lexers/LexPB.cxx
@@ -196,7 +195,6 @@ unreadVariable:lexilla/lexers/LexVHDL.cxx
 variableScope:lexilla/lexers/LexVHDL.cxx
 unreadVariable:lexilla/lexers/LexVisualProlog.cxx
 variableScope:lexilla/lexers/LexVisualProlog.cxx
-shiftTooManyBitsSigned:lexilla/lexers/LexVisualProlog.cxx
 bitwiseOnBoolean:lexilla/lexers/LexVisualProlog.cxx
 iterateByValue:lexilla/lexers/LexVisualProlog.cxx
 functionStatic:lexilla/lexers/LexVisualProlog.cxx
@@ -283,9 +281,6 @@ comparisonOfFuncReturningBoolError:lexilla/test/unit/*.cxx
 
 // cppcheck fails SECTION from Catch
 syntaxError:lexilla/test/unit/*.cxx
-
-// Tests often test things that are always true
-knownConditionTrueFalse:lexilla/test/unit/testCharacterSet.cxx
 
 // cppcheck appears to misinterpret && accumulation
 knownConditionTrueFalse:lexilla/test/TestLexers.cxx
