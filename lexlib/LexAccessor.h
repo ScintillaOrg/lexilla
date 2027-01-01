@@ -59,7 +59,7 @@ public:
 		}
 		return buf[position - startPos];
 	}
-	Scintilla::IDocument *MultiByteAccess() const noexcept {
+	[[nodiscard]] Scintilla::IDocument *MultiByteAccess() const noexcept {
 		return pAccess;
 	}
 	/** Safe version of operator[], returning a defined value for invalid position. */
@@ -73,14 +73,14 @@ public:
 		}
 		return buf[position - startPos];
 	}
-	bool IsLeadByte(char ch) const {
+	[[nodiscard]] bool IsLeadByte(char ch) const {
 		const unsigned char uch = ch;
 		return
 			(uch >= 0x80) &&	// non-ASCII
 			(encodingType == EncodingType::dbcs) &&		// IsDBCSLeadByte only for DBCS
 			pAccess->IsDBCSLeadByte(ch);
 	}
-	EncodingType Encoding() const noexcept {
+	[[nodiscard]] EncodingType Encoding() const noexcept {
 		return encodingType;
 	}
 	bool Match(Sci_Position pos, const char *s) {
@@ -99,23 +99,23 @@ public:
 	void GetRange(Sci_PositionU startPos_, Sci_PositionU endPos_, char *s, Sci_PositionU len) const;
 	void GetRangeLowered(Sci_PositionU startPos_, Sci_PositionU endPos_, char *s, Sci_PositionU len) const;
 	// Get all characters in range [startPos_, endPos_).
-	std::string GetRange(Sci_PositionU startPos_, Sci_PositionU endPos_) const;
-	std::string GetRangeLowered(Sci_PositionU startPos_, Sci_PositionU endPos_) const;
+	[[nodiscard]] std::string GetRange(Sci_PositionU startPos_, Sci_PositionU endPos_) const;
+	[[nodiscard]] std::string GetRangeLowered(Sci_PositionU startPos_, Sci_PositionU endPos_) const;
 	void GetRange(Sci_PositionU startPos_, Sci_PositionU endPos_, std::string &s) const;
 	void GetRangeLowered(Sci_PositionU startPos_, Sci_PositionU endPos_, std::string &s) const;
 	// Create a view over a range in the internal buffer, may be truncated if too long.
 	std::string_view RangeView(Sci_PositionU startPos_, Sci_PositionU endPos_);
 
-	char StyleAt(Sci_Position position) const {
+	[[nodiscard]] char StyleAt(Sci_Position position) const {
 		return pAccess->StyleAt(position);
 	}
-	int StyleIndexAt(Sci_Position position) const {
+	[[nodiscard]] int StyleIndexAt(Sci_Position position) const {
 		const unsigned char style = pAccess->StyleAt(position);
 		return style;
 	}
 	// Return style value from buffer when in buffer, else retrieve from document.
 	// This is faster and can avoid calls to Flush() as that may be expensive.
-	int BufferStyleAt(Sci_Position position) const {
+	[[nodiscard]] int BufferStyleAt(Sci_Position position) const {
 		const Sci_Position index = position - startPosStyling;
 		if (index >= 0 && index < validLen) {
 			const unsigned char style = styleBuf[index];
@@ -124,19 +124,19 @@ public:
 		const unsigned char style = pAccess->StyleAt(position);
 		return style;
 	}
-	Sci_Position GetLine(Sci_Position position) const {
+	[[nodiscard]] Sci_Position GetLine(Sci_Position position) const {
 		return pAccess->LineFromPosition(position);
 	}
-	Sci_Position LineStart(Sci_Position line) const {
+	[[nodiscard]] Sci_Position LineStart(Sci_Position line) const {
 		return pAccess->LineStart(line);
 	}
-	Sci_Position LineEnd(Sci_Position line) const {
+	[[nodiscard]] Sci_Position LineEnd(Sci_Position line) const {
 		return pAccess->LineEnd(line);
 	}
-	int LevelAt(Sci_Position line) const {
+	[[nodiscard]] int LevelAt(Sci_Position line) const {
 		return pAccess->GetLevel(line);
 	}
-	Sci_Position Length() const noexcept {
+	[[nodiscard]] Sci_Position Length() const noexcept {
 		return lenDoc;
 	}
 	void Flush() {
@@ -146,7 +146,7 @@ public:
 			validLen = 0;
 		}
 	}
-	int GetLineState(Sci_Position line) const {
+	[[nodiscard]] int GetLineState(Sci_Position line) const {
 		return pAccess->GetLineState(line);
 	}
 	int SetLineState(Sci_Position line, int state) {
@@ -157,7 +157,7 @@ public:
 		pAccess->StartStyling(start);
 		startPosStyling = start;
 	}
-	Sci_PositionU GetStartSegment() const noexcept {
+	[[nodiscard]] Sci_PositionU GetStartSegment() const noexcept {
 		return startSeg;
 	}
 	void StartSegment(Sci_PositionU pos) noexcept {
