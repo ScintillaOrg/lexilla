@@ -1,0 +1,46 @@
+{20}// Kotlin example
+{1}package{0} {2}com{11}.{2}example{11}.{2}app{0}
+
+{1}import{0} {2}kotlin{11}.{2}math{11}.{2}max{0}
+
+{18}/** Doc comment for [Calculator]. */{0}
+{1}class{0} {5}Calculator{11}({1}private{0} {1}val{0} {2}name{11}:{0} {5}String{11}){0} {11}{{0}
+    {4}@Deprecated{11}({13}"use compute"{11}){0}
+    {1}fun{0} {9}compute{11}({2}values{11}:{0} {5}List{11}<{5}Int{11}>):{0} {5}Int{0} {11}{{0}
+        {1}var{0} {2}total{0} {11}={0} {10}0{0}
+        {1}for{0} {11}(({2}index{11},{0} {2}value{11}){0} {1}in{0} {2}values{11}.{2}withIndex{11}()){0} {11}{{0}
+            {2}total{0} {11}+={0} {2}value{0} {11}*{0} {2}index{0}
+        {11}}{0}
+        {1}return{0} {2}max{11}({2}total{11},{0} {10}0{11}){0}
+    {11}}{0}
+
+    {1}val{0} {2}label{11}:{0} {5}String{0} {2}get{11}(){0} {11}={0} {13}"calc:{12}${2}name{13}"{0}
+
+    {2}companion{0} {1}object{0} {11}{{0}
+        {1}const{0} {1}val{0} {2}VERSION{0} {11}={0} {10}42{0}
+    {11}}{0}
+{11}}{0}
+
+{1}enum{0} {1}class{0} {7}Color{0} {11}{{0} {2}RED{11},{0} {2}GREEN{11},{0} {2}BLUE{0} {11}}{0}
+
+{1}interface{0} {6}Greeter{0} {11}{{0}
+    {1}fun{0} {9}greet{11}():{0} {5}String{0}
+{11}}{0}
+
+{1}fun{0} {9}main{11}(){0} {11}{{0}
+    {1}val{0} {2}calc{0} {11}={0} {5}Calculator{11}({13}"demo"{11}){0}
+    {1}val{0} {2}prices{0} {11}={0} {2}listOf{11}({10}1{11},{0} {10}2{11},{0} {10}3{11}){0}
+    {2}println{11}({13}"{12}${{2}calc{12}.{2}label{12}}{13} total={12}${{2}calc{12}.{2}compute{12}({2}prices{12})}{13}"{11}){0}
+    {1}val{0} {2}text{0} {11}={0} {14}"""
+        raw string
+        second line
+    """{11}.{2}trimIndent{11}(){0}
+    {22}`backtick name`{11}(){0}
+{11}}{0}
+
+{1}fun{0} {22}`backtick name`{11}(){0} {11}={0} {2}println{11}({13}"tick"{11}){0}
+
+{1}sealed{0} {1}class{0} {5}Result{0} {11}{{0}
+    {1}data{0} {1}class{0} {5}Ok{11}({1}val{0} {2}value{11}:{0} {5}Int{11}){0} {11}:{0} {5}Result{11}(){0}
+    {1}object{0} {2}None{0} {11}:{0} {5}Result{11}(){0}
+{11}}{0}

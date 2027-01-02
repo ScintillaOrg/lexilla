@@ -1,0 +1,47 @@
+ 0 400 400   // Kotlin example
+ 0 400 400   package com.example.app
+ 0 400 400   
+ 0 400 400   import kotlin.math.max
+ 0 400 400   
+ 0 400 400   /** Doc comment for [Calculator]. */
+ 2 400 401 + class Calculator(private val name: String) {
+ 0 401 401 |     @Deprecated("use compute")
+ 2 401 402 +     fun compute(values: List<Int>): Int {
+ 0 402 402 |         var total = 0
+ 2 402 403 +         for ((index, value) in values.withIndex()) {
+ 0 403 403 |             total += value * index
+ 0 403 402 |         }
+ 0 402 402 |         return max(total, 0)
+ 0 402 401 |     }
+ 0 401 401 | 
+ 0 401 401 |     val label: String get() = "calc:$name"
+ 0 401 401 | 
+ 2 401 402 +     companion object {
+ 0 402 402 |         const val VERSION = 42
+ 0 402 401 |     }
+ 0 401 400 | }
+ 0 400 400   
+ 0 400 400   enum class Color { RED, GREEN, BLUE }
+ 0 400 400   
+ 2 400 401 + interface Greeter {
+ 0 401 401 |     fun greet(): String
+ 0 401 400 | }
+ 0 400 400   
+ 2 400 401 + fun main() {
+ 0 401 401 |     val calc = Calculator("demo")
+ 0 401 401 |     val prices = listOf(1, 2, 3)
+ 0 401 401 |     println("${calc.label} total=${calc.compute(prices)}")
+ 2 401 402 +     val text = """
+ 0 402 402 |         raw string
+ 0 402 402 |         second line
+ 0 402 401 |     """.trimIndent()
+ 0 401 401 |     `backtick name`()
+ 0 401 400 | }
+ 0 400 400   
+ 0 400 400   fun `backtick name`() = println("tick")
+ 0 400 400   
+ 2 400 401 + sealed class Result {
+ 0 401 401 |     data class Ok(val value: Int) : Result()
+ 0 401 401 |     object None : Result()
+ 0 401 400 | }
+ 0 400   0   
